@@ -1,0 +1,73 @@
+service: gallery-backend
+frameworkVersion: "3"
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  httpApi:
+    cors: true
+  environment:
+    ORIGINALS_BUCKET: ${self:custom.originalsBucket}
+    THUMBS_BUCKET: ${self:custom.thumbsBucket}
+    TABLE: photos
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - s3:PutObject
+            - s3:GetObject
+            - s3:DeleteObject
+            - s3:ListBucket
+          Resource:
+            - "arn:aws:s3:::${self:custom.originalsBucket}"
+            - "arn:aws:s3:::${self:custom.originalsBucket}/*"
+            - "arn:aws:s3:::${self:custom.thumbsBucket}"
+            - "arn:aws:s3:::${self:custom.thumbsBucket}/*"
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+            - dynamodb:Query
+            - dynamodb:DeleteItem
+          Resource:
+            - "arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/photos"
+            - "arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/photos/index/*"
+
+custom:
+  # REPLACE THESE WITH YOUR EXACT BUCKET NAMES
+  originalsBucket: gallery-originals-roshan
+  thumbsBucket: gallery-thumbs-roshan
+
+functions:
+  getUploadUrl:
+    handler: getUploadUrl.handler
+    events:
+      - httpApi:
+          path: /api/getUploadUrl
+          method: post
+  confirmUpload:
+    handler: confirmUpload.handler
+    events:
+      - httpApi:
+          path: /api/confirmUpload
+          method: post
+  listPhotos:
+    handler: listPhotos.handler
+    events:
+      - httpApi:
+          path: /api/listPhotos
+          method: get
+  deletePhoto:
+    handler: deletePhoto.handler
+    events:
+      - httpApi:
+          path: /api/deletePhoto
+          method: delete
+  thumbnailer:
+    handler: thumbnailer.handler
+    events:
+      - s3:
+          bucket: ${self:custom.originalsBucket}
+          event: s3:ObjectCreated:*
+          existing: true

@@ -1,0 +1,22 @@
+{
+  "name": "gallery-backend",
+  "version": "1.0.0",
+  "description": "Backend for cloud photo gallery",
+  "type": "module",
+  "scripts": {
+    "deploy": "serverless deploy"
+  },
+  "dependencies": {
+    "@aws-sdk/client-cognito-identity-provider": "^3.1045.0",
+    "@aws-sdk/client-dynamodb": "^3.0.0",
+    "@aws-sdk/client-s3": "^3.1045.0",
+    "@aws-sdk/client-sts": "^3.1045.0",
+    "@aws-sdk/s3-request-presigner": "^3.0.0",
+    "@aws-sdk/util-dynamodb": "^3.0.0",
+    "jimp": "^1.6.1"
+  },
+  "devDependencies": {
+    "serverless": "^3.38.0",
+    "serverless-iam-roles-per-function": "^3.2.0"
+  }
+}
